@@ -1,3 +1,7 @@
+## Unreleased
+
+* Ad preloaders for interstitial, rewarded and app open ads: `InterstitialAdPreloader`, `RewardedAdPreloader` and `AppOpenAdPreloader` keep a buffer of loaded ads per ad unit (`start()` with `bufferSize`, `requestParameters` and an `AdPreloadEvent` listener, `pollAd()`, `isAdAvailable()`, `getNumAdsAvailable()`, `destroy()`)
+
 ## 1.8.4-beta.1
 
 * Wortise Android SDK updated to version 1.8.2-beta01
