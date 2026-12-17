@@ -1,15 +1,12 @@
 ## Unreleased
 
-* Ad preloaders for interstitial, rewarded and app open ads: `InterstitialAdPreloader`, `RewardedAdPreloader` and `AppOpenAdPreloader` keep a buffer of loaded ads per ad unit (`start()` with `bufferSize`, `requestParameters` and an `AdPreloadEvent` listener, `pollAd()`, `isAdAvailable()`, `getNumAdsAvailable()`, `destroy()`)
-
-## 1.8.4-beta.1
-
 * Wortise Android SDK updated to version 1.8.2-beta01
 * Wortise iOS SDK updated to version 1.8.2-beta.1
 * Fullscreen ads (interstitial, rewarded and app open) expire and are refreshed automatically: new `reloadAd()`, `autoRefresh` parameter and `REFRESHED` event
 * `showAd()` returns false on Android when the ad will not be shown
 * Fixed stale native ad views and ID collisions when native ads are replaced
 * Allowed arm64 simulators when the plugin is used through CocoaPods
+* Ad preloaders for interstitial, rewarded and app open ads: `InterstitialAdPreloader`, `RewardedAdPreloader` and `AppOpenAdPreloader` keep a buffer of loaded ads per ad unit (`start()` with `bufferSize`, `requestParameters` and an `AdPreloadEvent` listener, `pollAd()`, `isAdAvailable()`, `getNumAdsAvailable()`, `destroy()`)
 
 ## 1.8.3
 
