@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Fixed preload listeners being replaced when a duplicate start is rejected.
 * Wortise Android SDK updated to version 1.8.2-beta01
 * Wortise iOS SDK updated to version 1.8.2-beta.1
 * Fullscreen ads (interstitial, rewarded and app open) expire and are refreshed automatically: new `reloadAd()`, `autoRefresh` parameter and `REFRESHED` event
