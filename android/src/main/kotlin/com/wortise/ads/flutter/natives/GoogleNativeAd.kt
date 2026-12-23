@@ -1,8 +1,8 @@
 package com.wortise.ads.flutter.natives
 
 import android.content.Context
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.wortise.ads.AdError
 import com.wortise.ads.RevenueData
 import com.wortise.ads.flutter.extensions.toMap

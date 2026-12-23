@@ -1,12 +1,13 @@
 ## Unreleased
 
-* Wortise Android SDK updated to version 1.8.2-beta01
+* Wortise Android SDK updated to version 1.9.0
 * Wortise iOS SDK updated to version 1.8.2-beta.1
 * Fullscreen ads (interstitial, rewarded and app open) expire and are refreshed automatically: new `reloadAd()`, `autoRefresh` parameter and `REFRESHED` event
 * `showAd()` returns false on Android when the ad will not be shown
 * Fixed stale native ad views and ID collisions when native ads are replaced
 * Allowed arm64 simulators when the plugin is used through CocoaPods
 * Ad preloaders for interstitial, rewarded and app open ads: `InterstitialAdPreloader`, `RewardedAdPreloader` and `AppOpenAdPreloader` keep a buffer of loaded ads per ad unit (`start()` with `bufferSize`, `requestParameters` and an `AdPreloadEvent` listener, `pollAd()`, `isAdAvailable()`, `getNumAdsAvailable()`, `destroy()`)
+* Migrated to the Google Mobile Ads Next-gen SDK on Android. It cannot be used in the same app as `play-services-ads`: exclude `play-services-ads` and `play-services-ads-lite` from any other dependency that brings them. `GoogleNativeAdFactory` now receives the Next-gen `NativeAd` and returns the Next-gen `NativeAdView` (`com.google.android.libraries.ads.mobile.sdk.nativead`)
 
 ## 1.8.3
 
