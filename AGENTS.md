@@ -1,6 +1,6 @@
 # Wortise Flutter plugin
 
-pub.dev package `wortise`. Wraps the Android SDK (`android/build.gradle` pin) and the iOS SDK (`ios/wortise.podspec` **and** `ios/wortise/Package.swift` pins, which must always be equal). Sample app: `../wortise-flutter-sample`.
+pub.dev package `wortise`. Wraps the Android SDK (`android/build.gradle` pin) and the iOS SDK (`ios/wortise.podspec` **and** `ios/wortise/Package.swift` pins, which must always be equal). Sample app: `example/`.
 
 The `wortise-sdk` agent plugin (repo `wortise/wortise-sdk-agent`) holds the full context: how this repo relates to the other SDKs and plugins, versioning, branches, and the release procedure (`wortise-release` skill). Read it before releasing or making cross-platform changes.
 
