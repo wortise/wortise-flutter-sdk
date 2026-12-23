@@ -85,4 +85,23 @@ void main() {
       }
     });
   }
+
+  for (final run in ['first', 'second']) {
+    testWidgets('the shared preloader responds in the $run widget test',
+        (tester) async {
+      const channel = MethodChannel('wortise/interstitialAd');
+
+      messenger.setMockMethodCallHandler(channel, (_) async => true);
+
+      bool? started;
+
+      InterstitialAdPreloader.start('unit').then((value) => started = value);
+
+      await tester.pump();
+
+      expect(started, isTrue);
+
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+  }
 }

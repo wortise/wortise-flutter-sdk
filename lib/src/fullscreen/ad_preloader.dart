@@ -31,7 +31,7 @@ class AdPreloader {
 
   final String _channelId;
 
-  Future<void> _pendingOperation = Future<void>.value();
+  Future<void>? _pendingOperation;
 
   final Map<String, _PreloadSubscription> _subscriptions = {};
 
@@ -68,7 +68,9 @@ class AdPreloader {
   Future<int> getNumAdsAvailable(String adUnitId) async {
     if (!isSupportedPlatform) return 0;
 
-    return await _channel.invokeMethod('getNumAdsAvailable', {'adUnitId': adUnitId});
+    return _enqueue(() async =>
+      await _channel.invokeMethod<int>('getNumAdsAvailable', {'adUnitId': adUnitId}) ?? 0
+    );
   }
 
   Future<bool> isAdAvailable(String adUnitId) async {
@@ -78,7 +80,9 @@ class AdPreloader {
   Future<bool> pollAd(String adUnitId) async {
     if (!isSupportedPlatform) return false;
 
-    return await _channel.invokeMethod('pollAd', {'adUnitId': adUnitId});
+    return _enqueue(() async =>
+      await _channel.invokeMethod<bool>('pollAd', {'adUnitId': adUnitId}) ?? false
+    );
   }
 
   Future<bool> start(
@@ -96,24 +100,22 @@ class AdPreloader {
 
       subscription.pendingEvents = pendingEvents;
 
-      var started = false;
-
       try {
-        started = await _channel.invokeMethod<bool>('startPreload', {
+        final started = await _channel.invokeMethod<bool>('startPreload', {
           'adUnitId':          adUnitId,
           'bufferSize':        bufferSize,
           'requestParameters': requestParameters?.toMap,
         }) ?? false;
 
-        if (started) subscription.listener = listener;
+        if (started || existing == null) subscription.listener = listener;
 
         return started;
+      } catch (_) {
+        if (existing == null) _removeSubscription(adUnitId);
+
+        rethrow;
       } finally {
         subscription.pendingEvents = null;
-
-        if (!started && existing == null) {
-          _removeSubscription(adUnitId);
-        }
 
         final activeListener = subscription.listener;
 
@@ -125,12 +127,20 @@ class AdPreloader {
   }
 
   Future<T> _enqueue<T>(Future<T> Function() operation) {
-    final result = _pendingOperation.then((_) => operation());
+    final result = _pendingOperation?.then((_) => operation()) ?? operation();
 
-    _pendingOperation = result.then<void>(
-      (_) {},
-      onError: (Object _, StackTrace __) {},
+    late final Future<void> pending;
+
+    void complete() {
+      if (identical(_pendingOperation, pending)) _pendingOperation = null;
+    }
+
+    pending = result.then<void>(
+      (_) => complete(),
+      onError: (Object _, StackTrace __) => complete(),
     );
+
+    _pendingOperation = pending;
 
     return result;
   }

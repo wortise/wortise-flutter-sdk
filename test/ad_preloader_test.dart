@@ -9,8 +9,9 @@ const _channelName = 'test/interstitial';
 const _codec = StandardMethodCodec();
 
 class _FakePreloader {
-
   final Set<String> active = {};
+
+  final List<String> calls = [];
 
   bool failNextStart = false;
 
@@ -18,6 +19,8 @@ class _FakePreloader {
 
   Future<dynamic> handle(MethodCall call) async {
     final id = (call.arguments as Map?)?['adUnitId'] as String?;
+
+    calls.add(call.method);
 
     switch (call.method) {
       case 'startPreload':
@@ -40,6 +43,12 @@ class _FakePreloader {
         active.clear();
 
         return null;
+
+      case 'getNumAdsAvailable':
+        return active.contains(id) ? 1 : 0;
+
+      case 'pollAd':
+        return active.contains(id);
 
       default:
         throw MissingPluginException();
@@ -222,16 +231,42 @@ void main() {
     expect(await sendEvent('b', 'preloaded'), isNull);
   });
 
-  test('a rejected or failed first start removes its temporary handler',
+  test('a start rejected by a surviving native preload attaches its listener',
       () async {
+    final events = <AdPreloadEvent>[];
+    final replacement = <AdPreloadEvent>[];
+
     native.active.add('a');
 
-    expect(await preloader.start('a'), isFalse);
-    expect(await sendEvent('a', 'preloaded'), isNull);
+    expect(
+        await preloader.start('a', listener: (event, _) => events.add(event)),
+        isFalse);
+    expect(
+        await preloader.start('a',
+            listener: (event, _) => replacement.add(event)),
+        isFalse);
+    await sendEvent('a', 'preloaded');
 
+    expect(events, [AdPreloadEvent.PRELOADED]);
+    expect(replacement, isEmpty);
+  });
+
+  test('a failed first start removes its temporary handler', () async {
     native.failNextStart = true;
 
-    await expectLater(preloader.start('b'), throwsA(isA<PlatformException>()));
-    expect(await sendEvent('b', 'preloaded'), isNull);
+    await expectLater(preloader.start('a'), throwsA(isA<PlatformException>()));
+    expect(await sendEvent('a', 'preloaded'), isNull);
+  });
+
+  test('calls without await reach the native side in order', () async {
+    await Future.wait([
+      preloader.start('a'),
+      preloader.getNumAdsAvailable('a'),
+      preloader.destroy('a'),
+      preloader.pollAd('a'),
+    ]);
+
+    expect(native.calls,
+        ['startPreload', 'getNumAdsAvailable', 'destroyPreload', 'pollAd']);
   });
 }
