@@ -1,7 +1,7 @@
 ## Unreleased
 
-* Wortise Android SDK updated to version 1.9.0
-* Wortise iOS SDK updated to version 1.8.2-beta.1
+* Wortise Android SDK updated to version 1.9.0-beta01
+* Wortise iOS SDK updated to version 1.9.0-beta.1
 * Fullscreen ads (interstitial, rewarded and app open) expire and are refreshed automatically: new `reloadAd()`, `autoRefresh` parameter and `REFRESHED` event
 * `showAd()` returns false on Android when the ad will not be shown
 * Fixed stale native ad views and ID collisions when native ads are replaced
