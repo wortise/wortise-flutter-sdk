@@ -7,9 +7,11 @@ typedef _Listener = void Function(AdPreloadEvent, dynamic);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  const codec = StandardMethodCodec();
+
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  const codec = StandardMethodCodec();
 
   final formats = [
     (
@@ -36,17 +38,24 @@ void main() {
     test('${format.channel} keeps its listener after a duplicate start',
         () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
       var active = false;
+
       messenger.setMockMethodCallHandler(MethodChannel(format.channel),
           (call) async {
         switch (call.method) {
           case 'startPreload':
             if (active) return false;
+
             active = true;
+
             return true;
+
           case 'destroyAllPreloads':
             active = false;
+
             return null;
+
           default:
             throw MissingPluginException();
         }
@@ -55,6 +64,7 @@ void main() {
       try {
         final first = <AdPreloadEvent>[];
         final second = <AdPreloadEvent>[];
+
         expect(await format.start((event, _) => first.add(event)), isTrue);
         expect(await format.start((event, _) => second.add(event)), isFalse);
 
@@ -68,7 +78,9 @@ void main() {
         expect(second, isEmpty);
       } finally {
         await format.destroy();
+
         messenger.setMockMethodCallHandler(MethodChannel(format.channel), null);
+
         debugDefaultTargetPlatformOverride = null;
       }
     });

@@ -14,9 +14,13 @@ enum AdPreloadEvent {
 typedef _PreloadListener = void Function(AdPreloadEvent, dynamic);
 
 class _PreloadSubscription {
+
   final MethodChannel channel;
+
   _PreloadListener? listener;
+
   List<MethodCall>? pendingEvents;
+
 
   _PreloadSubscription(this.channel);
 }
@@ -27,9 +31,9 @@ class AdPreloader {
 
   final String _channelId;
 
-  final Map<String, _PreloadSubscription> _subscriptions = {};
-
   Future<void> _pendingOperation = Future<void>.value();
+
+  final Map<String, _PreloadSubscription> _subscriptions = {};
 
 
   AdPreloader(this._channelId) : _channel = MethodChannel(_channelId);
@@ -89,14 +93,15 @@ class AdPreloader {
       final existing = _subscriptions[adUnitId];
       final subscription = existing ?? _subscribe(adUnitId);
       final pendingEvents = <MethodCall>[];
+
       subscription.pendingEvents = pendingEvents;
 
       var started = false;
 
       try {
         started = await _channel.invokeMethod<bool>('startPreload', {
-          'adUnitId': adUnitId,
-          'bufferSize': bufferSize,
+          'adUnitId':          adUnitId,
+          'bufferSize':        bufferSize,
           'requestParameters': requestParameters?.toMap,
         }) ?? false;
 
@@ -111,6 +116,7 @@ class AdPreloader {
         }
 
         final activeListener = subscription.listener;
+
         for (final event in pendingEvents) {
           scheduleMicrotask(() => _handleEvent(event, activeListener));
         }
@@ -120,10 +126,12 @@ class AdPreloader {
 
   Future<T> _enqueue<T>(Future<T> Function() operation) {
     final result = _pendingOperation.then((_) => operation());
+
     _pendingOperation = result.then<void>(
       (_) {},
       onError: (Object _, StackTrace __) {},
     );
+
     return result;
   }
 
@@ -134,15 +142,18 @@ class AdPreloader {
 
     subscription.channel.setMethodCallHandler((call) async {
       final pendingEvents = subscription.pendingEvents;
+
       if (pendingEvents != null) {
         pendingEvents.add(call);
       } else {
         _handleEvent(call, subscription.listener);
       }
+
       return true;
     });
 
     _subscriptions[adUnitId] = subscription;
+
     return subscription;
   }
 
