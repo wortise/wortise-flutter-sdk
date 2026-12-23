@@ -65,7 +65,7 @@ extension WortiseGoogleNativeAd: WAGoogleNativeDelegate {
         channel.invokeMethod("loaded", arguments: nil)
     }
 
-    public func didPay(revenue nativeAd: WAGoogleNativeAd, data: WARevenueData) {
+    public func didPayRevenue(nativeAd: WAGoogleNativeAd, data: WARevenueData) {
         channel.invokeMethod("revenuePaid", arguments: data.toMap())
     }
 
