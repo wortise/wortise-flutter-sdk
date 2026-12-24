@@ -2,3 +2,5 @@
 *.log
 AGENTS.md
 CLAUDE.md
+example/
+build/
